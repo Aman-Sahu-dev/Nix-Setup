@@ -19,6 +19,18 @@
   # Optional: fixes the power-profiles-daemon warning in dms doctor
   services.power-profiles-daemon.enable = true;
 
+  # Display Manager (greetd + tuigreet)
+  services.greetd = {
+    enable = true;
+    useTextGreeter = true;
+    settings = {
+      default_session = {
+        command = "${lib.getExe pkgs.tuigreet} --time --remember --asterisks --cmd niri-session";
+        user = "greeter";
+      };
+    };
+  };
+
   # User Account
   users.users.immortal = {
     isNormalUser = true;
@@ -34,6 +46,8 @@
 
   # Window Manager & Shell Programs
   programs.niri.enable = true;
+  systemd.user.services.niri.enableDefaultPath = false;
+
   programs.fish.enable = true;
   programs.starship.enable = true;
 
@@ -73,7 +87,7 @@
     foot
     firefox
     docker
-
+    eza
     # Wayland / Niri Desktop Utilities & Theming
     wl-clipboard
     cliphist
