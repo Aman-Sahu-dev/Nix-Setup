@@ -1,7 +1,17 @@
+
 { config, lib, pkgs, ... }:
 
 {
-  imports = [ ./hardware-configuration.nix ];
+  imports = [
+    ./hardware-configuration.nix
+  ];
+
+  # Nix Flakes & Store Settings
+  nix.settings = {
+    experimental-features = [ "nix-command" "flakes" ];
+    auto-optimise-store = true;
+    trusted-users = [ "root" "@wheel" ];
+  };
 
   # Bootloader
   boot.loader.systemd-boot.enable = true;
@@ -16,8 +26,9 @@
   # Enable touchpad and mouse support via libinput
   services.libinput.enable = true;
 
-  # Optional: fixes the power-profiles-daemon warning in dms doctor
+  # Power & UPower services
   services.power-profiles-daemon.enable = true;
+  services.upower.enable = true;
 
   # Display Manager (greetd + tuigreet)
   services.greetd = {
@@ -34,7 +45,6 @@
   # User Account
   users.users.immortal = {
     isNormalUser = true;
-    # Added "input" so DMS/Quickshell can read touchpad/input events
     extraGroups = [ "wheel" "networkmanager" "video" "input" ];
     initialPassword = "changeme";
     shell = pkgs.fish;
@@ -51,16 +61,10 @@
   programs.fish.enable = true;
   programs.starship.enable = true;
 
-  programs.dms-shell = {
-    enable = true;
-    systemd = {
-      enable = true;
-      target = "niri.service";
-    };
-  };
-
   # System Packages
   environment.systemPackages = with pkgs; [
+    noctalia
+
     # Core CLI & System Utilities
     git
     curl
@@ -88,6 +92,7 @@
     firefox
     docker
     eza
+
     # Wayland / Niri Desktop Utilities & Theming
     wl-clipboard
     cliphist
@@ -101,7 +106,5 @@
     nerd-fonts.jetbrains-mono
   ];
 
-  # Nix Settings & State Version
-  nix.settings.auto-optimise-store = true;
   system.stateVersion = "27.05";
 }
